@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated student or mother account profile and preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "MOTHER"] },
+        "language": { "type": "string", "enum": ["EN", "TE"] },
+        "collegeName": { "type": "string" },
+        "courseBranch": { "type": "string" },
+        "semester": { "type": "string" },
+        "wakeTime": { "type": "string" },
+        "sleepTime": { "type": "string" },
+        "goals": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "email", "role", "language", "createdAt", "updatedAt"]
+    },
+    "FamilyConnection": {
+      "title": "FamilyConnection",
+      "description": "Verified link between a student account and a mother account for attendance and wellness alerts",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "motherAccountId": { "type": "string" },
+        "motherEmail": { "type": "string" },
+        "motherName": { "type": "string" },
+        "motherPhone": { "type": "string" },
+        "verificationStatus": { "type": "string", "enum": ["PENDING", "VERIFIED", "REVOKED"] },
+        "inviteCode": { "type": "string" },
+        "attendanceAlertsEnabled": { "type": "boolean" },
+        "screenTimeAlertsEnabled": { "type": "boolean" },
+        "expenseAlertsEnabled": { "type": "boolean" },
+        "smsGatewayEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "studentName", "motherAccountId", "motherEmail", "motherName", "verificationStatus", "inviteCode", "createdAt", "updatedAt"]
+    },
+    "FamilyAlert": {
+      "title": "FamilyAlert",
+      "description": "Shared attendance and critical wellness notifications visible to both linked student and mother",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "motherAccountId": { "type": "string" },
+        "motherEmail": { "type": "string" },
+        "studentName": { "type": "string" },
+        "category": { "type": "string", "enum": ["ATTENDANCE", "SCREEN_TIME", "EXPENSE", "ACADEMIC"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "smsRequested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["studentId", "motherAccountId", "motherEmail", "studentName", "category", "title", "message", "deliveryStatus", "createdAt", "updatedAt"]
+    },
+    "AcademicRecord": {
+      "title": "AcademicRecord",
+      "description": "Student exam marks, internal/mid/practical scores, and exam dates",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "courseBranch": { "type": "string" },
+        "semester": { "type": "string" },
+        "subject": { "type": "string" },
+        "examType": { "type": "string", "enum": ["INTERNAL", "MID", "ASSIGNMENT", "PRACTICAL", "SEMESTER"] },
+        "marks": { "type": "number" },
+        "maximumMarks": { "type": "number" },
+        "examDate": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "semester", "subject", "examType", "marks", "maximumMarks", "examDate", "createdAt", "updatedAt"]
+    },
+    "CollegeConfig": {
+      "title": "CollegeConfig",
+      "description": "College GPS geofence coordinates, hours, working days, and monitoring toggle",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "radiusMeters": { "type": "number" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "workingDays": { "type": "array" },
+        "checkIntervalMinutes": { "type": "integer" },
+        "monitoringEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collegeName", "latitude", "longitude", "radiusMeters", "startTime", "endTime", "workingDays", "checkIntervalMinutes", "monitoringEnabled", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "GPS geofence attendance check and entry/exit verification history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "NOT_DETECTED", "LOCATION_UNAVAILABLE"] },
+        "eventType": { "type": "string", "enum": ["CHECK", "ENTRY", "EXIT", "LATE", "EARLY_EXIT"] },
+        "dateKey": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "accuracyMeters": { "type": "number" },
+        "note": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collegeName", "status", "eventType", "dateKey", "createdAt", "updatedAt"]
+    },
+    "PocketMoneyPlan": {
+      "title": "PocketMoneyPlan",
+      "description": "Monthly allowance, starting balance, goals, and category budgets",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "monthlyAllowance": { "type": "number" },
+        "startingBalance": { "type": "number" },
+        "financialGoals": { "type": "string" },
+        "foodBudget": { "type": "number" },
+        "transportBudget": { "type": "number" },
+        "collegeBudget": { "type": "number" },
+        "shoppingBudget": { "type": "number" },
+        "entertainmentBudget": { "type": "number" },
+        "emergencyBudget": { "type": "number" },
+        "savingsTarget": { "type": "number" },
+        "otherBudget": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "monthlyAllowance", "startingBalance", "foodBudget", "transportBudget", "collegeBudget", "shoppingBudget", "entertainmentBudget", "emergencyBudget", "savingsTarget", "otherBudget", "createdAt", "updatedAt"]
+    },
+    "ExpenseEntry": {
+      "title": "ExpenseEntry",
+      "description": "Daily expense transaction under a monthly budget",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "monthKey": { "type": "string" },
+        "category": { "type": "string", "enum": ["FOOD", "TRANSPORT", "COLLEGE", "SHOPPING", "ENTERTAINMENT", "EMERGENCY", "SAVINGS", "OTHER"] },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "dateKey": { "type": "string" },
+        "unnecessaryFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "category", "title", "amount", "dateKey", "unnecessaryFlag", "createdAt", "updatedAt"]
+    },
+    "ScreenTimeSummary": {
+      "title": "ScreenTimeSummary",
+      "description": "Daily UsageStatsManager screen-time aggregate against 5-hour target",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "totalMinutes": { "type": "integer" },
+        "targetMinutes": { "type": "integer" },
+        "topAppsSummary": { "type": "string" },
+        "permissionGranted": { "type": "boolean" },
+        "alertLevelReached": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dateKey", "totalMinutes", "targetMinutes", "permissionGranted", "alertLevelReached", "createdAt", "updatedAt"]
+    },
+    "DailyTask": {
+      "title": "DailyTask",
+      "description": "Daily routine schedule item or to-do task",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string", "enum": ["COLLEGE", "STUDY", "ASSIGNMENT", "EXAM", "EXERCISE", "REST", "PERSONAL"] },
+        "priority": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "dateKey": { "type": "string" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "aiSuggested": { "type": "boolean" },
+        "reminderEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "category", "priority", "dateKey", "startTime", "endTime", "completed", "aiSuggested", "reminderEnabled", "createdAt", "updatedAt"]
+    },
+    "AiConversationMessage": {
+      "title": "AiConversationMessage",
+      "description": "Persisted chat turn and memory tags with Mother AI",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sender": { "type": "string", "enum": ["USER", "MOTHER_AI"] },
+        "text": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "TE"] },
+        "contextSummary": { "type": "string" },
+        "memoryTag": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "language", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Centralized student notification history across all modules",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "category": { "type": "string", "enum": ["ATTENDANCE", "SCREEN_TIME", "EXPENSE", "EXAM", "ASSIGNMENT", "TASK", "MOTIVATION", "PERSONAL"] },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "read": { "type": "boolean" },
+        "deliveryStatus": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "category", "title", "message", "read", "deliveryStatus", "createdAt", "updatedAt"]
+    },
+    "LiveSessionRecord": {
+      "title": "LiveSessionRecord",
+      "description": "Explicitly consented Live Mother Mode camera and voice session audit log",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "consentStatus": { "type": "string", "enum": ["GRANTED", "REVOKED"] },
+        "mode": { "type": "string", "enum": ["CAMERA_MIC", "CAMERA_ONLY", "MIC_ONLY"] },
+        "language": { "type": "string", "enum": ["EN", "TE"] },
+        "transcriptSummary": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ENDED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "consentStatus", "mode", "language", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile document"
+    },
+    "/family_connections/{connectionId}": {
+      "schema": { "$ref": "#/entities/FamilyConnection" },
+      "description": "Student-Mother verified family pairing records"
+    },
+    "/family_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/FamilyAlert" },
+      "description": "Shared attendance and critical alerts between student and verified mother"
+    },
+    "/users/{userId}/academic_records/{recordId}": {
+      "schema": { "$ref": "#/entities/AcademicRecord" },
+      "description": "Student subject exam marks and performance records"
+    },
+    "/users/{userId}/college_configs/{configId}": {
+      "schema": { "$ref": "#/entities/CollegeConfig" },
+      "description": "Student college geofence and timetable configuration"
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Student GPS college attendance verification logs"
+    },
+    "/users/{userId}/pocket_money/{budgetId}": {
+      "schema": { "$ref": "#/entities/PocketMoneyPlan" },
+      "description": "Monthly pocket money plan and category budgets"
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseEntry" },
+      "description": "Daily expense records"
+    },
+    "/users/{userId}/screen_time/{dateId}": {
+      "schema": { "$ref": "#/entities/ScreenTimeSummary" },
+      "description": "Daily Android UsageStatsManager screen-time summaries"
+    },
+    "/users/{userId}/daily_tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/DailyTask" },
+      "description": "Daily routine schedule and to-do items"
+    },
+    "/users/{userId}/ai_conversations/{messageId}": {
+      "schema": { "$ref": "#/entities/AiConversationMessage" },
+      "description": "Mother AI conversation history and memory entries"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "In-app notification history"
+    },
+    "/users/{userId}/live_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/LiveSessionRecord" },
+      "description": "Consented Live Mother Mode session audit logs"
+    }
+  }
+}

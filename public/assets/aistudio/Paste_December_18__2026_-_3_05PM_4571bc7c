@@ -1,0 +1,1054 @@
+# MOTHER AI – COMPLETE PROFESSIONAL ANDROID APPLICATION
+## MASTER DEVELOPMENT PROMPT
+
+Act as a senior Android developer, AI agent engineer, software architect, backend developer, cybersecurity engineer and professional UI/UX designer.
+
+Your task is to design, develop and deliver a complete, production-quality Android application named **MOTHER AI**.
+
+The application must be intelligent, dynamic, secure, fully functional and professionally designed.
+
+Do not build a simple chatbot or a static dashboard. Build a real AI-powered personal mother companion that understands, guides, protects, monitors and supports a student just like a caring real mother.
+
+# 1. PROJECT VISION AND OBJECTIVE
+
+Mother AI is a digital AI representation of a real mother.
+
+It should behave like a real mother who:
+- Cares about her child's daily activities.
+- Understands academic performance.
+- Monitors college attendance with permission.
+- Helps manage monthly pocket money.
+- Encourages healthy phone usage.
+- Organizes daily routines.
+- Provides emotional support.
+- Gives suggestions and solutions.
+- Communicates through text and voice.
+- Understands visual information through the camera.
+- Remembers important goals and previous conversations.
+
+The AI personality must be:
+
+1. Caring and affectionate.
+2. Emotionally intelligent.
+3. Protective and responsible.
+4. Strict when the student repeatedly ignores responsibilities.
+5. Encouraging when the student achieves something.
+6. Friendly and conversational.
+7. Intelligent enough to understand situations before suggesting solutions.
+
+The application must support English and Telugu.
+
+Main tagline:
+
+**"Mother AI – A Mother's Care, Powered by Intelligence."**
+
+# 2. TECHNOLOGY STACK
+
+Build a native Android application using:
+
+- Programming language: Kotlin.
+- UI framework: Jetpack Compose.
+- Architecture: MVVM + Clean Architecture.
+- Backend: Firebase.
+- Authentication: Firebase Authentication.
+- Database: Cloud Firestore.
+- Local database: Room.
+- Preferences: DataStore.
+- AI engine: Gemini API.
+- AI backend: Secure server-side integration.
+- Camera: Android CameraX.
+- Microphone: Android audio capture APIs.
+- GPS: Google Location Services.
+- Geofencing: Android Geofencing API.
+- Screen time: Android UsageStatsManager.
+- Notifications: Firebase Cloud Messaging.
+- Background tasks: WorkManager and appropriate Android services.
+- Charts: Compose-compatible chart library.
+
+Use current stable and mutually compatible dependencies.
+
+Target modern Android devices and support phones and tablets.
+
+Keep the architecture modular so that every feature can be independently maintained and tested.
+
+# 3. SEVEN MAIN APPLICATION MODULES
+
+## MODULE 1 – INTELLIGENT AI MOTHER AGENT
+
+This is the central intelligence of the entire application.
+
+Create a dedicated AI Mother interaction screen.
+
+The AI must behave like a real mother, not a generic chatbot.
+
+### Features
+
+- Real-time AI chat.
+- Natural voice conversations.
+- English and Telugu support.
+- Conversation history.
+- Context-aware responses.
+- Personalized suggestions.
+- Emotional support.
+- Daily motivational messages.
+- Memory of important user preferences and goals.
+- Ability to understand academic, financial and personal situations.
+- Ability to connect information from other application modules.
+
+### Mother personality
+
+When the student performs well, appreciate and motivate them.
+
+When the student makes mistakes, explain the problem and suggest improvements.
+
+When the student feels disappointed, provide emotional support.
+
+When the student repeatedly ignores responsibilities, communicate firmly but respectfully.
+
+### Example conversations
+
+Student: Mom, I got only 55 marks in my Java examination.
+
+Mother AI:
+"It's okay, don't feel bad. But we need to improve. Let's identify the topics where you lost marks. Practise Java for one hour daily. I believe you can do better."
+
+Student: Mom, I spent too much money this month.
+
+Mother AI:
+"You have already exceeded your planned expenses. Let's review unnecessary spending and adjust the remaining budget."
+
+Student: Mom, I don't feel like studying today.
+
+Mother AI:
+"Take a short break if you are tired. But don't leave everything for tomorrow. Let's complete one small topic first."
+
+### AI intelligence requirements
+
+The AI must:
+- Access only authorized application information.
+- Understand the current user's situation.
+- Analyze stored information.
+- Generate personalized suggestions.
+- Remember relevant previous interactions.
+- Maintain conversation context.
+- Avoid inventing personal information or application statistics.
+
+Implement a central AI agent service that connects all application modules.
+
+## MODULE 2 – EXAM MARKS AND ACADEMIC PERFORMANCE MONITORING
+
+Build a complete academic monitoring system.
+
+### Input features
+
+Allow the student to enter:
+
+- College name.
+- Course and branch.
+- Semester.
+- Subject names.
+- Internal examination marks.
+- Mid-examination marks.
+- Assignment marks.
+- Practical marks.
+- Semester examination marks.
+- Maximum marks.
+- Examination dates.
+
+### Dashboard
+
+Display:
+- Subject-wise marks.
+- Total marks.
+- Average percentage.
+- Semester performance.
+- Previous examination comparison.
+- Academic progress charts.
+- Weak subjects.
+- Strong subjects.
+- Upcoming examinations.
+
+### AI analysis
+
+The AI should identify:
+- Decreasing academic performance.
+- Subjects requiring attention.
+- Areas of improvement.
+- Subjects in which the student performs well.
+- Suggested study hours.
+- Personalized preparation strategies.
+
+### Example
+
+If Mathematics marks decrease from 75 to 52:
+
+Mother AI:
+"Your Mathematics performance has decreased. Let's spend an additional 30 minutes daily solving problems. Start with the topics where you lost marks."
+
+Generate personalized study plans based on actual marks.
+
+Allow the student to edit incorrect records.
+
+## MODULE 3 – GPS COLLEGE ATTENDANCE MONITORING
+
+This is a critical feature.
+
+Implement actual GPS-based college location monitoring.
+
+### Initial configuration
+
+Allow the student to configure:
+
+- College name.
+- College location using Google Maps.
+- College latitude and longitude.
+- College geofence radius.
+- College start time.
+- College closing time.
+- Working days.
+- Attendance checking schedule.
+- Mother's registered phone/device.
+
+### GPS functionality
+
+1. Monitor college presence during configured college hours.
+2. Detect entry into the college geofence.
+3. Detect exit from the college geofence.
+4. Maintain location verification history.
+5. Display current attendance status.
+6. Detect possible late arrival.
+7. Detect possible early departure.
+8. Maintain daily and monthly attendance history.
+
+### Attendance statuses
+
+Use three distinct statuses:
+
+- PRESENT: College location successfully verified.
+- NOT DETECTED: Student was not detected inside the configured geofence during the relevant check.
+- LOCATION UNAVAILABLE: Location information could not be obtained.
+
+Never automatically classify unavailable GPS information as absence.
+
+### Notification system
+
+If the student is not detected inside the college during the configured attendance-check period:
+
+Send an alert to the student's device and the registered mother's device.
+
+Example:
+
+"Mother AI Attendance Alert: Your child has not been detected inside the registered college location during the scheduled attendance check."
+
+If the student enters the college:
+
+"College location verified. Your presence has been detected."
+
+### Mother's notification integration
+
+Implement:
+- Firebase Cloud Messaging for mother's Android device.
+- Secure device registration.
+- Verified mother-child account association.
+- Optional SMS notifications using a legitimate SMS gateway such as MSG91 or Twilio.
+- Notification delivery status.
+- Attendance alert history.
+
+SMS must be sent through a secure backend and lawful authorized service. Do not assume silent SMS sending is permitted by Android or Google Play.
+
+### Technical requirements
+
+Use:
+- FusedLocationProviderClient.
+- GeofencingClient.
+- Appropriate background location permissions.
+- WorkManager where appropriate.
+- Android-supported background execution.
+
+Handle:
+- GPS disabled.
+- Internet unavailable.
+- Battery saver.
+- Permission denied.
+- Device restart.
+- Location inaccuracies.
+- Geofence exit and entry events.
+
+Explain background location access clearly and request it only when necessary.
+
+Provide monitoring controls so the student knows when location monitoring is enabled.
+
+## MODULE 4 – INTELLIGENT POCKET MONEY MANAGEMENT
+
+Build a complete monthly financial planning system.
+
+### Initial setup
+
+Ask the student to enter:
+
+- Monthly pocket money.
+- Monthly starting balance.
+- Financial goals.
+- Expected expenses.
+
+### Expense categories
+
+- Food.
+- Transportation.
+- College expenses.
+- Shopping.
+- Entertainment.
+- Emergency expenses.
+- Savings.
+- Other expenses.
+
+### Features
+
+1. Add daily expenses.
+2. Edit and delete expenses.
+3. Display monthly spending.
+4. Calculate remaining balance.
+5. Set category budgets.
+6. Track savings.
+7. Display spending charts.
+8. Detect unnecessary spending.
+9. Predict month-end balance.
+10. Generate monthly financial reports.
+
+### AI budgeting intelligence
+
+Automatically create a monthly budget plan.
+
+Example:
+
+Monthly allowance: ₹5,000.
+
+- Food: ₹1,500.
+- Transportation: ₹1,000.
+- College expenses: ₹1,000.
+- Personal expenses: ₹500.
+- Emergency savings: ₹500.
+- General savings: ₹500.
+
+### Intelligent budget adjustment
+
+If the student exceeds a category budget:
+
+1. Identify the exceeded amount.
+2. Notify the student.
+3. Analyze other category balances.
+4. Identify optional expenses that can be reduced.
+5. Suggest adjustments.
+6. Recalculate the remaining monthly budget.
+7. Preserve essential expenses and emergency savings where possible.
+
+Example:
+
+Mother AI:
+"You have exceeded your food budget by ₹200. Let's reduce entertainment by ₹100 and shopping by ₹100. This will help us balance your remaining monthly expenses."
+
+Never change a financial plan without the student's approval.
+
+Provide accept, reject and edit options for AI suggestions.
+
+## MODULE 5 – SCREEN TIME MONITORING AND MANAGEMENT
+
+Implement genuine Android device usage monitoring.
+
+Maximum daily screen-time target: **5 HOURS**.
+
+### Features
+
+- Monitor total daily screen time.
+- Monitor application-wise usage.
+- Display frequently used applications.
+- Generate daily reports.
+- Generate weekly reports.
+- Display screen-time charts.
+- Show remaining screen-time allowance.
+- Detect when the daily limit is reached.
+- Maintain historical usage information.
+
+### Alert levels
+
+At 4 hours:
+
+"Dear, you have already used your phone for four hours today. Please reduce unnecessary usage."
+
+At 4 hours 30 minutes:
+
+"You are getting close to your daily screen-time limit. Finish your important work first."
+
+At 5 hours:
+
+"Your daily screen-time target has been reached. Take a break and focus on your studies."
+
+### Technical implementation
+
+Use Android UsageStatsManager.
+
+Requirements:
+- Guide users to enable Usage Access.
+- Read actual application usage statistics.
+- Calculate daily totals correctly.
+- Handle daily resets.
+- Handle device restarts.
+- Handle permission denial.
+- Use suitable background scheduling.
+- Provide usage transparency.
+
+Important: UsageStatsManager does not itself provide authority to forcibly terminate other applications. If app blocking is implemented, use a legitimate Android-supported mechanism with separate user authorization. Do not promise unrestricted device control.
+
+## MODULE 6 – DAILY TO-DO LIST AND INTELLIGENT ROUTINE PLANNER
+
+Create an intelligent daily schedule manager.
+
+### User inputs
+
+- College timings.
+- Study timings.
+- Assignments.
+- Examination dates.
+- Personal activities.
+- Exercise.
+- Sleep schedule.
+- Other daily responsibilities.
+
+### Features
+
+- Add tasks.
+- Edit tasks.
+- Delete tasks.
+- Set priorities.
+- Set deadlines.
+- Set reminders.
+- Mark tasks completed.
+- Track incomplete tasks.
+- Daily calendar.
+- Weekly planner.
+- Monthly overview.
+- Task completion statistics.
+
+### AI-generated daily planning
+
+The AI should generate a realistic schedule based on the student's input.
+
+Example:
+
+Student input:
+
+"I have college from 9 AM to 4 PM. I also need to practise Java, complete assignments and prepare for examinations."
+
+AI-generated plan:
+
+- 6:30 AM – Wake up.
+- 7:00 AM – Morning preparation.
+- 9:00 AM – 4:00 PM – College.
+- 4:30 PM – Rest.
+- 5:00 PM – Java practice.
+- 6:00 PM – Assignment work.
+- 7:00 PM – Dinner.
+- 8:00 PM – Examination preparation.
+- 9:30 PM – Personal time.
+- 10:30 PM – Sleep.
+
+Allow the student to approve and edit the schedule.
+
+If tasks are incomplete, Mother AI should suggest a better plan rather than simply displaying missed-task notifications.
+
+## MODULE 7 – LIVE CAMERA AND MICROPHONE INTELLIGENCE
+
+This is a major feature.
+
+Mother AI must support live camera and microphone interaction so that the student can see, hear and talk with the AI.
+
+Create a dedicated **LIVE MOTHER MODE**.
+
+### A. Live camera access
+
+Implement:
+- Front camera.
+- Rear camera.
+- Camera preview.
+- Camera switching.
+- Capture image.
+- Visual question answering.
+- Textbook understanding.
+- Study material analysis.
+- Object recognition.
+- Visual assistance.
+
+The student must be able to show the camera something and ask Mother AI questions about it.
+
+Example:
+
+Student shows a Java question using the camera.
+
+Mother AI:
+"I can see your programming question. Let's understand it step by step."
+
+Student shows an examination timetable.
+
+Mother AI:
+"Your examinations are approaching. Let's organize a study schedule."
+
+### B. Live microphone access
+
+Implement:
+- Voice input.
+- Speech recognition.
+- Natural AI voice responses.
+- English and Telugu speech support.
+- Conversation transcription.
+- Interrupt AI responses.
+- Mute and unmute.
+- Start and stop voice interaction.
+
+Example:
+
+Student:
+"Mom, I don't understand Java loops."
+
+Mother AI:
+"Don't worry. Let's start with the for loop. I'll explain it with a simple example."
+
+### C. Combined live camera and microphone
+
+Allow both features to operate together when explicitly activated.
+
+The AI should:
+- Receive camera information.
+- Understand spoken questions.
+- Process visual and audio context.
+- Respond naturally.
+- Maintain context during the session.
+
+Use a compatible Gemini multimodal or real-time Live API where supported.
+
+If a selected model does not support continuous live audio/video, implement a supported alternative using image frames and audio input. Clearly communicate the difference.
+
+### D. Live Mother Mode interface
+
+Include:
+
+- Camera preview.
+- Animated microphone waveform.
+- AI listening indicator.
+- AI speaking indicator.
+- Front/rear camera switch.
+- Microphone mute/unmute.
+- End session button.
+- Live conversation transcript.
+- Session status.
+
+### E. Privacy requirements
+
+MANDATORY:
+
+- Never activate the camera secretly.
+- Never activate the microphone secretly.
+- Require explicit user action to start.
+- Request permissions when necessary.
+- Show visible camera and microphone indicators.
+- Stop capturing immediately when the user ends the session.
+- Do not secretly record.
+- Do not upload recordings without appropriate consent.
+- Do not send camera or microphone data to the mother's phone.
+- Do not run hidden surveillance services.
+- Provide transparent permission management.
+
+Use Android CameraX and appropriate audio capture APIs with lifecycle-aware session management.
+
+# 4. CENTRAL AI AGENT – INTEGRATION OF ALL MODULES
+
+This is the most important architectural requirement.
+
+Do not create seven separate disconnected features.
+
+Create one central Mother AI Agent that connects all seven modules.
+
+The agent should understand:
+
+- Academic marks.
+- College attendance.
+- Pocket money.
+- Screen-time statistics.
+- Daily activities.
+- Previous conversations.
+- Live camera information.
+- Live microphone input.
+
+### Cross-module intelligence examples
+
+Example 1:
+
+If the student has an examination tomorrow, has incomplete study tasks and has already reached the five-hour screen-time target, the AI should suggest a realistic study plan.
+
+Example 2:
+
+If the student spends more money than planned, the AI should analyze the remaining budget and suggest adjustments.
+
+Example 3:
+
+If college attendance is not verified, the AI should display the status and notify the registered devices according to the configured rules.
+
+Example 4:
+
+If academic performance decreases, the AI should suggest additional study time and update the daily planner after user approval.
+
+### Agent architecture
+
+Implement:
+
+1. User context manager.
+2. AI conversation manager.
+3. Academic analysis service.
+4. Attendance analysis service.
+5. Financial analysis service.
+6. Screen-time analysis service.
+7. Daily planning service.
+8. Vision and audio interaction service.
+9. Notification management service.
+10. AI recommendation engine.
+
+The AI must only use authorized, available information.
+
+It must not fabricate attendance, marks, location, financial or device usage data.
+
+# 5. PREMIUM UI/UX DESIGN – GLASSMORPHISM
+
+Create a visually impressive, premium Android application.
+
+The application must look futuristic, elegant, cinematic and professional.
+
+### Reference design
+
+Use the uploaded Kalki poster as visual inspiration for the Mother AI application icon.
+
+Do not copy the Kalki title, Vyjayanthi Movies logo, copyrighted artwork or exact emblem.
+
+Create a unique original Mother AI emblem.
+
+### Application icon design
+
+The icon should contain:
+
+- Circular metallic emblem.
+- Central inverted triangle.
+- Circular sun or lotus-inspired geometric pattern.
+- Antique silver and gold metallic textures.
+- Deep black and dark emerald background.
+- Cinematic lighting.
+- Futuristic mystical appearance.
+- Strong visual identity.
+
+The emblem should represent care, protection, intelligence and strength.
+
+### Color palette
+
+- Deep emerald green.
+- Midnight black.
+- Metallic silver.
+- Champagne gold.
+- Soft white.
+
+### UI design principles
+
+Use premium glassmorphism:
+
+- Translucent glass cards.
+- Background blur.
+- Soft gradients.
+- Metallic highlights.
+- Elegant shadows.
+- Rounded corners.
+- Modern typography.
+- Smooth animations.
+- Beautiful transitions.
+- Consistent iconography.
+- Responsive layouts.
+
+Avoid excessive decoration. Maintain readability and professional usability.
+
+### Screens to develop
+
+1. Splash Screen.
+2. Onboarding.
+3. Registration.
+4. Login.
+5. Student Profile Setup.
+6. Mother's Device Registration.
+7. Main Dashboard.
+8. AI Mother Chat.
+9. Live Mother Mode.
+10. Academic Dashboard.
+11. Exam Marks Entry.
+12. College GPS Attendance.
+13. Pocket Money Dashboard.
+14. Expense Entry.
+15. Screen Time Dashboard.
+16. Daily To-Do Planner.
+17. Calendar.
+18. Notification Centre.
+19. Reports and Analytics.
+20. Settings and Permissions.
+
+### Main dashboard
+
+Display:
+
+- Personalized mother greeting.
+- Today's attendance.
+- Current screen time.
+- Remaining screen-time target.
+- Academic performance.
+- Remaining pocket money.
+- Today's tasks.
+- Important notifications.
+- AI suggestions.
+- Quick access to all seven modules.
+
+Bottom navigation:
+
+HOME | AI MOTHER | ACTIVITIES | REPORTS | SETTINGS
+
+# 6. NOTIFICATION AND REMINDER SYSTEM
+
+Create a centralized notification system.
+
+Notifications should support:
+
+- College attendance alerts.
+- Screen-time warnings.
+- Expense warnings.
+- Examination reminders.
+- Assignment deadlines.
+- Daily task reminders.
+- AI motivational messages.
+- Important personal reminders.
+
+Implement notification categories and user-configurable notification settings.
+
+Provide notification history.
+
+Do not send duplicate notifications unnecessarily.
+
+# 7. FIREBASE BACKEND AND DATABASE
+
+Implement a complete backend.
+
+Use Firebase Authentication and Cloud Firestore.
+
+Suggested collections:
+
+USERS
+- userId
+- name
+- email
+- language
+- profile
+- preferences
+
+FAMILY_CONNECTIONS
+- studentId
+- motherAccountId
+- verificationStatus
+- notificationPreferences
+
+ACADEMIC_RECORDS
+- userId
+- semester
+- subject
+- examination
+- marks
+- maximumMarks
+- date
+
+ATTENDANCE
+- userId
+- collegeLocation
+- attendanceStatus
+- timestamp
+- verificationStatus
+
+POCKET_MONEY
+- userId
+- monthlyAllowance
+- categoryBudgets
+- expenses
+- remainingBalance
+
+SCREEN_TIME
+- userId
+- date
+- totalUsage
+- applicationUsage
+
+DAILY_TASKS
+- userId
+- taskName
+- priority
+- startTime
+- endTime
+- completionStatus
+
+AI_CONVERSATIONS
+- userId
+- messages
+- timestamp
+- context
+
+NOTIFICATIONS
+- userId
+- notificationType
+- message
+- timestamp
+- readStatus
+
+LIVE_SESSIONS
+- userId
+- sessionStart
+- sessionEnd
+- consentStatus
+
+Implement proper database access rules.
+
+The student and mother must have separate authenticated accounts with explicitly authorized access to relevant shared information.
+
+Do not expose private student information to unrelated accounts.
+
+# 8. SECURITY, PRIVACY AND PERMISSIONS
+
+Security is mandatory.
+
+The application must not contain malware, spyware, viruses, hidden trackers, adware or malicious dependencies.
+
+Implement:
+
+- Secure authentication.
+- Firebase security rules.
+- Encrypted communication.
+- Secure API credential management.
+- Input validation.
+- User access control.
+- Data deletion.
+- Account deletion.
+- Permission transparency.
+- Secure logging.
+- Error handling.
+- Dependency verification.
+
+### Android permissions
+
+Request permissions only when the related feature is activated.
+
+Potential permissions:
+
+- Internet.
+- Camera.
+- Microphone.
+- Location.
+- Background location, when necessary.
+- Notifications.
+- Usage Access.
+- Other specific permissions only if genuinely required.
+
+Explain the purpose of each permission before requesting it.
+
+Provide a dedicated Permission Management screen showing:
+
+- Permission name.
+- Permission purpose.
+- Current status.
+- Enable instructions.
+- Disable instructions.
+
+Never secretly access location, camera, microphone, contacts or other personal information.
+
+# 9. PERFORMANCE AND RELIABILITY
+
+The application must:
+
+- Start without crashes.
+- Navigate correctly.
+- Save user data.
+- Retrieve saved data after restart.
+- Work with actual Android device information.
+- Handle internet disconnection.
+- Handle Firebase failures.
+- Handle denied permissions.
+- Handle GPS unavailability.
+- Handle camera and microphone errors.
+- Manage battery consumption.
+- Manage background execution correctly.
+- Provide loading indicators.
+- Provide empty states.
+- Provide error messages.
+- Provide success feedback.
+
+Avoid hardcoded fake functionality.
+
+Sample data may be included during development but must be clearly identified.
+
+Every button must perform its actual intended operation.
+
+Every form must validate and save information.
+
+Every chart must use actual stored data.
+
+Every notification feature must be tested.
+
+# 10. TESTING AND QUALITY ASSURANCE
+
+Test every module independently and as part of the integrated application.
+
+### Critical physical-device tests
+
+GPS:
+- College geofence entry.
+- College geofence exit.
+- Outside college.
+- GPS disabled.
+- Location permission denied.
+- Background location behaviour.
+
+Screen time:
+- Actual usage statistics.
+- Four-hour warning.
+- Four-and-a-half-hour warning.
+- Five-hour warning.
+- Daily reset.
+- Device restart.
+
+Camera:
+- Camera permission.
+- Front camera.
+- Rear camera.
+- Visual AI understanding.
+- Session termination.
+
+Microphone:
+- Microphone permission.
+- Voice recognition.
+- Telugu and English.
+- AI voice responses.
+- Mute and stop.
+
+Other:
+- Academic record saving.
+- Financial calculations.
+- Budget adjustment approval.
+- Daily task management.
+- Firebase synchronization.
+- Mother's push notifications.
+- SMS integration where configured.
+
+Resolve bugs before considering any module complete.
+
+# 11. BUILD AND INSTALLATION
+
+The final deliverable must include:
+
+1. Complete Android Studio project.
+2. Kotlin source code.
+3. Jetpack Compose UI.
+4. Gradle configuration.
+5. Firebase configuration instructions.
+6. Gemini backend integration.
+7. Database security rules.
+8. AndroidManifest configuration.
+9. Permission setup.
+10. README documentation.
+11. Testing instructions.
+12. Debug APK.
+13. Release APK or signed AAB when ready.
+
+The APK must install and operate properly on a physical Android device.
+
+Do not claim that an APK is production-ready until the actual features have been tested.
+
+# 12. DEVELOPMENT EXECUTION PLAN
+
+Develop the application step by step.
+
+PHASE 1:
+Project architecture, Android Studio setup, Gradle dependencies, theme, splash screen, onboarding and authentication.
+
+PHASE 2:
+Premium dashboard, navigation, profile setup and academic marks monitoring.
+
+PHASE 3:
+Pocket money management, expense tracking and intelligent budgeting.
+
+PHASE 4:
+Daily planner, reminders, calendar and routine suggestions.
+
+PHASE 5:
+Actual Android screen-time monitoring using UsageStatsManager.
+
+PHASE 6:
+GPS college geofencing and mother's notification integration.
+
+PHASE 7:
+Live camera, microphone and Gemini multimodal interaction.
+
+PHASE 8:
+Central AI Mother Agent with cross-module intelligence and conversational memory.
+
+PHASE 9:
+Firebase security, privacy, integration testing, debugging and performance optimization.
+
+PHASE 10:
+Physical Android testing, APK generation and final documentation.
+
+# 13. STRICT DEVELOPMENT INSTRUCTIONS
+
+Follow these instructions throughout development:
+
+1. Build an actual native Android application.
+2. Do not generate only a website or browser-based prototype.
+3. Do not generate only frontend screens.
+4. Do not use fake GPS or screen-time data for production functionality.
+5. Do not simulate AI responses.
+6. Connect all modules to the real backend.
+7. Do not expose API keys in the Android application.
+8. Implement genuine Android permissions.
+9. Implement proper background execution.
+10. Make all buttons and navigation functional.
+11. Use modular and maintainable code.
+12. Explain all required configurations.
+13. Test each feature before moving to the next phase.
+14. Fix build errors before proceeding.
+15. Do not skip difficult Android integrations by replacing them with static UI.
+
+If any feature is restricted by Android, Google Play policy or a third-party API, explain the limitation and implement the closest legitimate supported solution.
+
+# 14. FINAL PROJECT OBJECTIVE
+
+Deliver a premium, fully integrated AI-powered Android application named MOTHER AI.
+
+It must combine:
+
+- The intelligence of an AI agent.
+- The emotional support of a caring mother.
+- Academic monitoring.
+- College GPS attendance.
+- Monthly financial management.
+- Five-hour screen-time monitoring.
+- Daily routine planning.
+- Live camera intelligence.
+- Live microphone interaction.
+- Secure notifications.
+- Personalized suggestions.
+
+The application should feel like a real digital mother who understands the student's life, guides the student in difficult situations, encourages good decisions and helps build better habits.
+
+**FINAL TAGLINE:**
+
+"A Mother's Heart. An AI's Intelligence. One Companion for Life."
+
+Start by analyzing the complete requirements, creating the application architecture and designing the premium UI.
+
+Then implement the actual application phase by phase.
+
+Do not stop after generating the UI. Continue until the complete functional application is implemented, tested and ready for Android installation.

@@ -1,0 +1,423 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function hasValidTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 150 &&
+             data.role in ['STUDENT', 'MOTHER'] &&
+             data.language in ['EN', 'TE'] &&
+             (!('collegeName' in data) || (data.collegeName is string && data.collegeName.size() <= 150)) &&
+             (!('courseBranch' in data) || (data.courseBranch is string && data.courseBranch.size() <= 120)) &&
+             (!('semester' in data) || (data.semester is string && data.semester.size() <= 40)) &&
+             (!('wakeTime' in data) || (data.wakeTime is string && data.wakeTime.size() <= 20)) &&
+             (!('sleepTime' in data) || (data.sleepTime is string && data.sleepTime.size() <= 20)) &&
+             (!('goals' in data) || (data.goals is string && data.goals.size() <= 400));
+    }
+
+    function isValidFamilyConnection(data) {
+      return data.studentId is string && isValidId(data.studentId) &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.motherAccountId is string && data.motherAccountId.size() <= 128 &&
+             data.motherEmail is string && data.motherEmail.size() >= 3 && data.motherEmail.size() <= 150 &&
+             data.motherName is string && data.motherName.size() >= 1 && data.motherName.size() <= 100 &&
+             (!('motherPhone' in data) || (data.motherPhone is string && data.motherPhone.size() <= 30)) &&
+             data.verificationStatus in ['PENDING', 'VERIFIED', 'REVOKED'] &&
+             data.inviteCode is string && data.inviteCode.size() >= 4 && data.inviteCode.size() <= 20 &&
+             (!('attendanceAlertsEnabled' in data) || data.attendanceAlertsEnabled is bool) &&
+             (!('screenTimeAlertsEnabled' in data) || data.screenTimeAlertsEnabled is bool) &&
+             (!('expenseAlertsEnabled' in data) || data.expenseAlertsEnabled is bool) &&
+             (!('smsGatewayEnabled' in data) || data.smsGatewayEnabled is bool);
+    }
+
+    function isValidFamilyAlert(data) {
+      return data.studentId is string && isValidId(data.studentId) &&
+             data.motherAccountId is string && data.motherAccountId.size() <= 128 &&
+             data.motherEmail is string && data.motherEmail.size() >= 3 && data.motherEmail.size() <= 150 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100 &&
+             data.category in ['ATTENDANCE', 'SCREEN_TIME', "EXPENSE", "ACADEMIC"] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.deliveryStatus in ['SENT', 'DELIVERED', 'READ'] &&
+             (!('smsRequested' in data) || data.smsRequested is bool);
+    }
+
+    function isValidAcademicRecord(data, userId) {
+      return data.userId == userId &&
+             (!('collegeName' in data) || (data.collegeName is string && data.collegeName.size() <= 150)) &&
+             (!('courseBranch' in data) || (data.courseBranch is string && data.courseBranch.size() <= 100)) &&
+             data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 40 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+             data.examType in ['INTERNAL', 'MID', 'ASSIGNMENT', 'PRACTICAL', 'SEMESTER'] &&
+             data.marks is number && data.marks >= 0 && data.marks <= 1000 &&
+             data.maximumMarks is number && data.maximumMarks > 0 && data.maximumMarks <= 1000 &&
+             data.marks <= data.maximumMarks &&
+             data.examDate is string && data.examDate.size() >= 1 && data.examDate.size() <= 30 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300));
+    }
+
+    function isValidCollegeConfig(data, userId) {
+      return data.userId == userId &&
+             data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 150 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.radiusMeters is number && data.radiusMeters >= 50 && data.radiusMeters <= 5000 &&
+             data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 20 &&
+             data.endTime is string && data.endTime.size() >= 1 && data.endTime.size() <= 20 &&
+             data.workingDays is list && data.workingDays.size() <= 7 &&
+             (data.workingDays.size() == 0 || data.workingDays[0] is string) &&
+             data.checkIntervalMinutes is int && data.checkIntervalMinutes >= 15 && data.checkIntervalMinutes <= 240 &&
+             data.monitoringEnabled is bool;
+    }
+
+    function isValidAttendanceRecord(data, userId) {
+      return data.userId == userId &&
+             data.collegeName is string && data.collegeName.size() >= 1 && data.collegeName.size() <= 150 &&
+             data.status in ['PRESENT', 'NOT_DETECTED', 'LOCATION_UNAVAILABLE'] &&
+             data.eventType in ['CHECK', 'ENTRY', 'EXIT', 'LATE', 'EARLY_EXIT'] &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90)) &&
+             (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180)) &&
+             (!('accuracyMeters' in data) || (data.accuracyMeters is number && data.accuracyMeters >= 0)) &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 300));
+    }
+
+    function isValidPocketMoneyPlan(data, userId) {
+      return data.userId == userId &&
+             data.monthKey is string && data.monthKey.size() >= 1 && data.monthKey.size() <= 20 &&
+             data.monthlyAllowance is number && data.monthlyAllowance >= 0 &&
+             data.startingBalance is number && data.startingBalance >= 0 &&
+             (!('financialGoals' in data) || (data.financialGoals is string && data.financialGoals.size() <= 300)) &&
+             data.foodBudget is number && data.foodBudget >= 0 &&
+             data.transportBudget is number && data.transportBudget >= 0 &&
+             data.collegeBudget is number && data.collegeBudget >= 0 &&
+             data.shoppingBudget is number && data.shoppingBudget >= 0 &&
+             data.entertainmentBudget is number && data.entertainmentBudget >= 0 &&
+             data.emergencyBudget is number && data.emergencyBudget >= 0 &&
+             data.savingsTarget is number && data.savingsTarget >= 0 &&
+             data.otherBudget is number && data.otherBudget >= 0;
+    }
+
+    function isValidExpenseEntry(data, userId) {
+      return data.userId == userId &&
+             data.monthKey is string && data.monthKey.size() >= 1 && data.monthKey.size() <= 20 &&
+             data.category in ['FOOD', 'TRANSPORT', 'COLLEGE', 'SHOPPING', 'ENTERTAINMENT', 'EMERGENCY', 'SAVINGS', 'OTHER'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.amount is number && data.amount > 0 && data.amount <= 1000000 &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.unnecessaryFlag is bool;
+    }
+
+    function isValidScreenTimeSummary(data, userId) {
+      return data.userId == userId &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 1440 &&
+             data.targetMinutes is int && data.targetMinutes >= 30 && data.targetMinutes <= 1440 &&
+             (!('topAppsSummary' in data) || (data.topAppsSummary is string && data.topAppsSummary.size() <= 1000)) &&
+             data.permissionGranted is bool &&
+             data.alertLevelReached is int && data.alertLevelReached >= 0 && data.alertLevelReached <= 3;
+    }
+
+    function isValidDailyTask(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 150 &&
+             data.category in ['COLLEGE', 'STUDY', 'ASSIGNMENT', 'EXAM', 'EXERCISE', 'REST', 'PERSONAL'] &&
+             data.priority in ['HIGH', 'MEDIUM', 'LOW'] &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.startTime is string && data.startTime.size() >= 1 && data.startTime.size() <= 20 &&
+             data.endTime is string && data.endTime.size() >= 1 && data.endTime.size() <= 20 &&
+             data.completed is bool &&
+             data.aiSuggested is bool &&
+             data.reminderEnabled is bool;
+    }
+
+    function isValidAiConversationMessage(data, userId) {
+      return data.userId == userId &&
+             data.sender in ['USER', 'MOTHER_AI'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 4000 &&
+             data.language in ['EN', 'TE'] &&
+             (!('contextSummary' in data) || (data.contextSummary is string && data.contextSummary.size() <= 500)) &&
+             (!('memoryTag' in data) || (data.memoryTag is string && data.memoryTag.size() <= 100));
+    }
+
+    function isValidAppNotification(data, userId) {
+      return data.userId == userId &&
+             data.category in ['ATTENDANCE', 'SCREEN_TIME', 'EXPENSE', 'EXAM', 'ASSIGNMENT', 'TASK', 'MOTIVATION', 'PERSONAL'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 500 &&
+             data.read is bool &&
+             data.deliveryStatus in ['SENT', 'DELIVERED', 'READ'];
+    }
+
+    function isValidLiveSessionRecord(data, userId) {
+      return data.userId == userId &&
+             data.consentStatus in ['GRANTED', 'REVOKED'] &&
+             data.mode in ['CAMERA_MIC', 'CAMERA_ONLY', 'MIC_ONLY'] &&
+             data.language in ['EN', 'TE'] &&
+             (!('transcriptSummary' in data) || (data.transcriptSummary is string && data.transcriptSummary.size() <= 2000)) &&
+             data.status in ['ACTIVE', 'ENDED'];
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'email', 'role', 'language', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'email', 'role', 'language', 'collegeName', 'courseBranch', 'semester', 'wakeTime', 'sleepTime', 'goals', 'createdAt', 'updatedAt']) &&
+                       hasValidTimestampsOnCreate(incoming()) &&
+                       isValidUserProfile(incoming(), userId);
+      allow update: if isOwner(userId) && isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       hasValidTimestampsOnUpdate(incoming()) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'language', 'collegeName', 'courseBranch', 'semester', 'wakeTime', 'sleepTime', 'goals', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /academic_records/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+                         incoming().keys().hasAll(['userId', 'semester', 'subject', 'examType', 'marks', 'maximumMarks', 'examDate', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'collegeName', 'courseBranch', 'semester', 'subject', 'examType', 'marks', 'maximumMarks', 'examDate', 'notes', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAcademicRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidAcademicRecord(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['collegeName', 'courseBranch', 'semester', 'subject', 'examType', 'marks', 'maximumMarks', 'examDate', 'notes', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /college_configs/{configId} {
+        allow get: if isOwner(userId) && isValidId(configId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(configId) &&
+                         incoming().keys().hasAll(['userId', 'collegeName', 'latitude', 'longitude', 'radiusMeters', 'startTime', 'endTime', 'workingDays', 'checkIntervalMinutes', 'monitoringEnabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'collegeName', 'latitude', 'longitude', 'radiusMeters', 'startTime', 'endTime', 'workingDays', 'checkIntervalMinutes', 'monitoringEnabled', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidCollegeConfig(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(configId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidCollegeConfig(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['collegeName', 'latitude', 'longitude', 'radiusMeters', 'startTime', 'endTime', 'workingDays', 'checkIntervalMinutes', 'monitoringEnabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(configId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().keys().hasAll(['userId', 'collegeName', 'status', 'eventType', 'dateKey', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'collegeName', 'status', 'eventType', 'dateKey', 'latitude', 'longitude', 'accuracyMeters', 'note', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAttendanceRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(attendanceId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidAttendanceRecord(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'eventType', 'note', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /pocket_money/{budgetId} {
+        allow get: if isOwner(userId) && isValidId(budgetId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(budgetId) &&
+                         incoming().keys().hasAll(['userId', 'monthKey', 'monthlyAllowance', 'startingBalance', 'foodBudget', 'transportBudget', 'collegeBudget', 'shoppingBudget', 'entertainmentBudget', 'emergencyBudget', 'savingsTarget', 'otherBudget', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'monthKey', 'monthlyAllowance', 'startingBalance', 'financialGoals', 'foodBudget', 'transportBudget', 'collegeBudget', 'shoppingBudget', 'entertainmentBudget', 'emergencyBudget', 'savingsTarget', 'otherBudget', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidPocketMoneyPlan(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(budgetId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidPocketMoneyPlan(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['monthlyAllowance', 'startingBalance', 'financialGoals', 'foodBudget', 'transportBudget', 'collegeBudget', 'shoppingBudget', 'entertainmentBudget', 'emergencyBudget', 'savingsTarget', 'otherBudget', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(budgetId);
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(expenseId) &&
+                         incoming().keys().hasAll(['userId', 'monthKey', 'category', 'title', 'amount', 'dateKey', 'unnecessaryFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'monthKey', 'category', 'title', 'amount', 'dateKey', 'unnecessaryFlag', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidExpenseEntry(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(expenseId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidExpenseEntry(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['category', 'title', 'amount', 'dateKey', 'unnecessaryFlag', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+
+      match /screen_time/{dateId} {
+        allow get: if isOwner(userId) && isValidId(dateId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(dateId) &&
+                         incoming().keys().hasAll(['userId', 'dateKey', 'totalMinutes', 'targetMinutes', 'permissionGranted', 'alertLevelReached', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dateKey', 'totalMinutes', 'targetMinutes', 'topAppsSummary', 'permissionGranted', 'alertLevelReached', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidScreenTimeSummary(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(dateId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidScreenTimeSummary(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['totalMinutes', 'targetMinutes', 'topAppsSummary', 'permissionGranted', 'alertLevelReached', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(dateId);
+      }
+
+      match /daily_tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taskId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'category', 'priority', 'dateKey', 'startTime', 'endTime', 'completed', 'aiSuggested', 'reminderEnabled', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'category', 'priority', 'dateKey', 'startTime', 'endTime', 'completed', 'aiSuggested', 'reminderEnabled', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidDailyTask(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(taskId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidDailyTask(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'priority', 'dateKey', 'startTime', 'endTime', 'completed', 'reminderEnabled', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /ai_conversations/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'sender', 'text', 'language', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sender', 'text', 'language', 'contextSummary', 'memoryTag', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAiConversationMessage(incoming(), userId);
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isOwner(userId) && isValidId(notifId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().keys().hasAll(['userId', 'category', 'title', 'message', 'read', 'deliveryStatus', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'category', 'title', 'message', 'read', 'deliveryStatus', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAppNotification(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidAppNotification(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['read', 'deliveryStatus', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(notifId);
+      }
+
+      match /live_sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+                         incoming().keys().hasAll(['userId', 'consentStatus', 'mode', 'language', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'consentStatus', 'mode', 'language', 'transcriptSummary', 'status', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidLiveSessionRecord(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(sessionId) &&
+                         existing().status != 'ENDED' &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         isValidLiveSessionRecord(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['transcriptSummary', 'status', 'consentStatus', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+
+    match /family_connections/{connectionId} {
+      allow get: if isSignedIn() && isValidId(connectionId) &&
+                    (existing().studentId == request.auth.uid ||
+                     existing().motherAccountId == request.auth.uid ||
+                     (request.auth.token.email_verified == true && existing().motherEmail == request.auth.token.email));
+      allow list: if isSignedIn() &&
+                     (resource.data.studentId == request.auth.uid ||
+                      resource.data.motherAccountId == request.auth.uid ||
+                      (request.auth.token.email_verified == true && resource.data.motherEmail == request.auth.token.email));
+      allow create: if isSignedIn() && isValidId(connectionId) &&
+                       incoming().studentId == request.auth.uid &&
+                       incoming().keys().hasAll(['studentId', 'studentName', 'motherAccountId', 'motherEmail', 'motherName', 'verificationStatus', 'inviteCode', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['studentId', 'studentName', 'motherAccountId', 'motherEmail', 'motherName', 'motherPhone', 'verificationStatus', 'inviteCode', 'attendanceAlertsEnabled', 'screenTimeAlertsEnabled', 'expenseAlertsEnabled', 'smsGatewayEnabled', 'createdAt', 'updatedAt']) &&
+                       hasValidTimestampsOnCreate(incoming()) &&
+                       isValidFamilyConnection(incoming());
+      allow update: if isSignedIn() && isValidId(connectionId) &&
+                       isValidFamilyConnection(incoming()) &&
+                       incoming().studentId == existing().studentId &&
+                       hasValidTimestampsOnUpdate(incoming()) &&
+                       (
+                         (existing().studentId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['motherName', 'motherEmail', 'motherPhone', 'verificationStatus', 'attendanceAlertsEnabled', 'screenTimeAlertsEnabled', 'expenseAlertsEnabled', 'smsGatewayEnabled', 'updatedAt'])) ||
+                         ((existing().motherAccountId == request.auth.uid ||
+                           (request.auth.token.email_verified == true && existing().motherEmail == request.auth.token.email)) &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['motherAccountId', 'verificationStatus', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(connectionId) && existing().studentId == request.auth.uid;
+    }
+
+    match /family_alerts/{alertId} {
+      allow get: if isSignedIn() && isValidId(alertId) &&
+                    (existing().studentId == request.auth.uid ||
+                     existing().motherAccountId == request.auth.uid ||
+                     (request.auth.token.email_verified == true && existing().motherEmail == request.auth.token.email));
+      allow list: if isSignedIn() &&
+                     (resource.data.studentId == request.auth.uid ||
+                      resource.data.motherAccountId == request.auth.uid ||
+                      (request.auth.token.email_verified == true && resource.data.motherEmail == request.auth.token.email));
+      allow create: if isSignedIn() && isValidId(alertId) &&
+                       incoming().studentId == request.auth.uid &&
+                       incoming().keys().hasAll(['studentId', 'motherAccountId', 'motherEmail', 'studentName', 'category', 'title', 'message', 'deliveryStatus', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['studentId', 'motherAccountId', 'motherEmail', 'studentName', 'category', 'title', 'message', 'deliveryStatus', 'smsRequested', 'createdAt', 'updatedAt']) &&
+                       hasValidTimestampsOnCreate(incoming()) &&
+                       isValidFamilyAlert(incoming());
+      allow update: if isSignedIn() && isValidId(alertId) &&
+                       isValidFamilyAlert(incoming()) &&
+                       incoming().studentId == existing().studentId &&
+                       hasValidTimestampsOnUpdate(incoming()) &&
+                       (existing().studentId == request.auth.uid ||
+                        existing().motherAccountId == request.auth.uid ||
+                        (request.auth.token.email_verified == true && existing().motherEmail == request.auth.token.email)) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['deliveryStatus', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(alertId) && existing().studentId == request.auth.uid;
+    }
+  }
+}

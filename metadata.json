@@ -1,0 +1,6 @@
+{
+  "name": "Mother AI",
+  "description": "An intelligent AI mother companion for students featuring academic tracking, pocket money budgeting, GPS college attendance, 5-hour screen-time monitoring, routine planning, and live camera/voice assistance in English and Telugu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
